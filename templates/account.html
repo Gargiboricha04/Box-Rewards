@@ -32,6 +32,8 @@
       {% if g.customer.points >= reward.cost %}
         <form method="post" action="{{ url_for('redeem', reward_id=reward.id) }}">
           <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <input type="hidden" name="name" value="{{ reward.name }}">
+          <input type="hidden" name="cost" value="{{ reward.cost }}">
           <button aria-label="Redeem {{ reward.name }}">Redeem</button>
         </form>
       {% else %}
@@ -41,7 +43,7 @@
   {% endfor %}
 </section>
 <section class="panel">
-  <h2>Recent redemptions</h2>
+  <h2>Your redemptions</h2>
   {% if not history %}<p class="muted">Your redemption numbers will appear here.</p>{% endif %}
   {% for entry in history %}
     <article class="item">

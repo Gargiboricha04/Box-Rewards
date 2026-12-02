@@ -178,8 +178,14 @@ def create_app(config=None):
         db = get_db()
         rewards = db.execute("SELECT * FROM rewards WHERE active = 1 ORDER BY cost, id").fetchall()
         history = db.execute(
-            "SELECT * FROM redemptions WHERE customer_id = ? ORDER BY id DESC LIMIT 30",
-            (g.customer["id"],),
+            """SELECT * FROM redemptions WHERE customer_id = :customer AND fulfilled_at IS NULL
+               UNION ALL
+               SELECT * FROM (
+                   SELECT * FROM redemptions WHERE customer_id = :customer AND fulfilled_at IS NOT NULL
+                   ORDER BY id DESC LIMIT 30
+               )
+               ORDER BY id DESC""",
+            {"customer": g.customer["id"]},
         ).fetchall()
         return render_template("account.html", rewards=rewards, history=history, points_per_box=POINTS_PER_BOX)
 
@@ -221,6 +227,9 @@ def create_app(config=None):
             reward = db.execute("SELECT * FROM rewards WHERE id = ? AND active = 1", (reward_id,)).fetchone()
             if reward is None:
                 flash("That reward is no longer available.", "error")
+                return redirect(url_for("account"))
+            if request.form.get("cost") != str(reward["cost"]) or request.form.get("name") != reward["name"]:
+                flash("That reward has changed. Review it before redeeming.", "error")
                 return redirect(url_for("account"))
             result = db.execute(
                 "UPDATE customers SET points = points - ? WHERE id = ? AND points >= ?",
@@ -283,7 +292,7 @@ def create_app(config=None):
             abort(403)
         name = request.form.get("name", "").strip()
         cost = request.form.get("cost", "")
-        if not 1 <= len(name) <= 80 or not re.fullmatch(r"[1-9][0-9]{0,3}", cost):
+        if not 1 <= len(name) <= 80 or not name.isprintable() or not re.fullmatch(r"[1-9][0-9]{0,3}", cost):
             flash("Enter a reward name and a cost from 1 to 9,999 points.", "error")
             return redirect(url_for("owner"))
         db = get_db()
