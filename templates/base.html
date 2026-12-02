@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Box Rewards</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="{{ url_for('home') }}">Box<span> Rewards</span></a>
+      {% if g.customer or g.owner %}
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <button class="quiet">Sign out</button>
+        </form>
+      {% elif request.endpoint == 'register' %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+      {% else %}
+        <a href="{{ url_for('register') }}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="wrap {% block width %}{% endblock %}">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

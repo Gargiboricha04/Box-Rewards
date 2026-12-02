@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Your rewards{% endblock %}
+{% block content %}
+<header class="page-title">
+  <h1>Your rewards</h1>
+  <p class="muted">Signed in as {{ g.customer.username }}</p>
+</header>
+<div class="grid">
+  <section class="panel balance">
+    <h2>Points balance</h2>
+    <p class="points">{{ g.customer.points }} <span>points</span></p>
+  </section>
+  <section class="panel">
+    <h2>Claim a box code</h2>
+    <p class="muted">Find the code printed inside your box. Each code earns {{ points_per_box }} points.</p>
+    <form class="claim-form" method="post" action="{{ url_for('claim') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Box code
+        <input name="code" class="box-code" required maxlength="30" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
+          autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <button>Claim points</button>
+    </form>
+  </section>
+</div>
+<section class="panel">
+  <h2>Available rewards</h2>
+  {% if not rewards %}<p class="muted">The factory has no rewards available right now.</p>{% endif %}
+  {% for reward in rewards %}
+    <article class="item">
+      <div><h3>{{ reward.name }}</h3><p class="muted">{{ reward.cost }} points</p></div>
+      {% if g.customer.points >= reward.cost %}
+        <form method="post" action="{{ url_for('redeem', reward_id=reward.id) }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <button aria-label="Redeem {{ reward.name }}">Redeem</button>
+        </form>
+      {% else %}
+        <span class="muted">{{ reward.cost - g.customer.points }} more needed</span>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+<section class="panel">
+  <h2>Recent redemptions</h2>
+  {% if not history %}<p class="muted">Your redemption numbers will appear here.</p>{% endif %}
+  {% for entry in history %}
+    <article class="item">
+      <div><h3>{{ entry.name }}</h3><p class="muted">#{{ entry.id }} · {{ entry.cost }} points · {{ entry.created_at[:10] }} UTC</p></div>
+      <span>{{ 'Collected' if entry.fulfilled_at else 'Awaiting collection' }}</span>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

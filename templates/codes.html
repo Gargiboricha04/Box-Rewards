@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Box code batch{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Box code batch</h1>
+  <p class="muted">Copy this list before leaving. Put one code inside each sealed box.</p>
+  <label>{{ codes|length }} new codes
+    <textarea class="box-code" readonly rows="{{ [codes|length + 1, 15]|min }}">{{ codes|join('\n') }}</textarea>
+  </label>
+  <p><a href="{{ url_for('owner') }}">Back to dashboard</a></p>
+</section>
+{% endblock %}

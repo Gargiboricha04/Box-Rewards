@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Factory dashboard{% endblock %}
+{% block content %}
+<header class="page-title"><h1>Factory dashboard</h1></header>
+<dl class="stats">
+  <div><dt>Codes issued</dt><dd>{{ stats.issued }}</dd></div>
+  <div><dt>Codes claimed</dt><dd>{{ stats.claimed }}</dd></div>
+  <div><dt>Awaiting collection</dt><dd>{{ pending|length }}</dd></div>
+  <div><dt>Rewards collected</dt><dd>{{ stats.fulfilled }}</dd></div>
+</dl>
+<div class="grid">
+  <section class="panel">
+    <h2>Issue box codes</h2>
+    <p class="muted">Print one code inside each sealed box. Save the batch when it appears.</p>
+    <form method="post" class="stack" action="{{ url_for('issue_codes') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Number of codes <input type="number" name="quantity" min="1" max="100" value="1" required></label>
+      <button>Generate codes</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Add a reward</h2>
+    <form method="post" class="stack" action="{{ url_for('save_reward') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Reward name <input name="name" required maxlength="80"></label>
+      <label>Points required <input type="number" name="cost" min="1" max="9999" required></label>
+      <label class="check"><input type="checkbox" name="active" value="1" checked> Available to customers</label>
+      <button>Add reward</button>
+    </form>
+  </section>
+</div>
+<section class="panel">
+  <h2>Manage rewards</h2>
+  {% if not rewards %}<p class="muted">Add a reward to get started.</p>{% endif %}
+  {% for reward in rewards %}
+    <form method="post" class="reward-edit" action="{{ url_for('save_reward', reward_id=reward.id) }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Name <input name="name" value="{{ reward.name }}" maxlength="80" required></label>
+      <label>Points <input type="number" name="cost" value="{{ reward.cost }}" min="1" max="9999" required></label>
+      <label class="check"><input type="checkbox" name="active" value="1" {% if reward.active %}checked{% endif %}> Available</label>
+      <button class="secondary" aria-label="Save {{ reward.name }}">Save</button>
+    </form>
+  {% endfor %}
+</section>
+<section class="panel">
+  <h2>Collection queue</h2>
+  {% if not pending %}<p class="muted">There are no rewards awaiting collection.</p>{% endif %}
+  {% for entry in pending %}
+    <article class="item">
+      <div><h3>#{{ entry.id }} · {{ entry.name }}</h3><p class="muted">{{ entry.username }} · {{ entry.cost }} points · {{ entry.created_at[:10] }} UTC</p></div>
+      <form method="post" action="{{ url_for('fulfill', redemption_id=entry.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="secondary" aria-label="Mark redemption {{ entry.id }} collected">Mark collected</button>
+      </form>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

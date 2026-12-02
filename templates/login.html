@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if register else 'Sign in' }}{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{{ 'Create your account' if register else 'Sign in to Box Rewards' }}</h1>
+  <p class="muted">Use the code inside your box to earn points and collect rewards.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Username
+      <input name="username" autocomplete="username" autocapitalize="none" required maxlength="24"
+        {% if register %}minlength="3" pattern="[a-zA-Z0-9_]{3,24}" aria-describedby="username-help"{% endif %}>
+    </label>
+    {% if register %}<small id="username-help">3–24 letters, numbers or underscores.</small>{% endif %}
+    <label>Password
+      <input type="password" name="password" required maxlength="128"
+        {% if register %}autocomplete="new-password" minlength="10" aria-describedby="password-help"{% else %}autocomplete="current-password"{% endif %}>
+    </label>
+    {% if register %}<small id="password-help">Use at least 10 characters.</small>{% endif %}
+    <button>{{ 'Create account' if register else 'Sign in' }}</button>
+  </form>
+</section>
+{% endblock %}
