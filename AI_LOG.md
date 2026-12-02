@@ -1,6 +1,6 @@
 # AI work log
 
-These entries summarize the actual request and build checkpoints. The project was built with Codex under the user's Ponytail Ultra instruction.
+These entries summarize the actual request and build checkpoints. The project was built with Codex under the user's Ponytail Ultra instruction
 
 | Interaction | What happened |
 | --- | --- |
