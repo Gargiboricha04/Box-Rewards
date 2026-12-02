@@ -20,7 +20,7 @@
   </section>
   <section class="panel">
     <h2>Add a reward</h2>
-    <form method="post" class="stack" action="{{ url_for('save_reward') }}">
+    <form method="post" class="reward-add" action="{{ url_for('save_reward') }}">
       <input type="hidden" name="csrf" value="{{ session.csrf }}">
       <label>Reward name <input name="name" required maxlength="80"></label>
       <label>Points required <input type="number" name="cost" min="1" max="9999" required></label>

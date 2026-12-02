@@ -9,16 +9,16 @@
 <body>
   <header class="site-header">
     <nav class="wrap" aria-label="Main">
-      <a class="brand" href="{{ url_for('home') }}">Box<span> Rewards</span></a>
+      <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"></span>Box Rewards</a>
       {% if g.customer or g.owner %}
         <form method="post" action="{{ url_for('logout') }}">
           <input type="hidden" name="csrf" value="{{ session.csrf }}">
           <button class="quiet">Sign out</button>
         </form>
       {% elif request.endpoint == 'register' %}
-        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="nav-action" href="{{ url_for('login') }}">Sign in</a>
       {% else %}
-        <a href="{{ url_for('register') }}">Create account</a>
+        <a class="nav-action" href="{{ url_for('register') }}">Create account</a>
       {% endif %}
     </nav>
   </header>

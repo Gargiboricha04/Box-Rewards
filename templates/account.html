@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-title">
   <h1>Your rewards</h1>
-  <p class="muted">Signed in as {{ g.customer.username }}</p>
+  <p class="tag">Signed in as {{ g.customer.username }}</p>
 </header>
 <div class="grid">
   <section class="panel balance">
@@ -23,12 +23,13 @@
     </form>
   </section>
 </div>
+<div class="grid details">
 <section class="panel">
   <h2>Available rewards</h2>
   {% if not rewards %}<p class="muted">The factory has no rewards available right now.</p>{% endif %}
   {% for reward in rewards %}
     <article class="item">
-      <div><h3>{{ reward.name }}</h3><p class="muted">{{ reward.cost }} points</p></div>
+      <div><h3>{{ reward.name }}</h3><p class="price">{{ reward.cost }} points</p></div>
       {% if g.customer.points >= reward.cost %}
         <form method="post" action="{{ url_for('redeem', reward_id=reward.id) }}">
           <input type="hidden" name="csrf" value="{{ session.csrf }}">
@@ -37,7 +38,7 @@
           <button aria-label="Redeem {{ reward.name }}">Redeem</button>
         </form>
       {% else %}
-        <span class="muted">{{ reward.cost - g.customer.points }} more needed</span>
+        <span class="tag">{{ reward.cost - g.customer.points }} more needed</span>
       {% endif %}
     </article>
   {% endfor %}
@@ -48,8 +49,9 @@
   {% for entry in history %}
     <article class="item">
       <div><h3>{{ entry.name }}</h3><p class="muted">#{{ entry.id }} · {{ entry.cost }} points · {{ entry.created_at[:10] }} UTC</p></div>
-      <span>{{ 'Collected' if entry.fulfilled_at else 'Awaiting collection' }}</span>
+      <span class="tag {{ 'done' if entry.fulfilled_at else 'pending' }}">{{ 'Collected' if entry.fulfilled_at else 'Awaiting collection' }}</span>
     </article>
   {% endfor %}
 </section>
+</div>
 {% endblock %}
